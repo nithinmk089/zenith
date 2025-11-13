@@ -1,0 +1,13 @@
+<nav class="bg-gray-800 text-white shadow-md">
+  <div class="container mx-auto px-6 py-3 flex justify-between items-center">
+    <a class="text-xl font-semibold" routerLink="/dashboard">Zenith PM</a>
+    <div>
+      <a *ngIf="!(isAuthenticated$ | async)" class="px-3 py-2 rounded-md text-sm font-medium hover:bg-gray-700" routerLink="/auth/login">Login</a>
+      <button *ngIf="isAuthenticated$ | async" (click)="logout()" class="px-3 py-2 rounded-md text-sm font-medium hover:bg-gray-700">Logout</button>
+    </div>
+  </div>
+</nav>
+
+<main class="container mx-auto p-6">
+  <router-outlet></router-outlet>
+</main>
