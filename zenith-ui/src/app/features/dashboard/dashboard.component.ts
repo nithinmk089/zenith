@@ -1,7 +1,7 @@
 import { Component, OnInit } from '@angular/core';
 import { FormBuilder, FormGroup, Validators } from '@angular/forms';
 import { ProjectService } from '../../core/services/project.service';
-
+import { TemplateService } from '../../core/services/template.service';
 
 @Component({
   selector: 'app-dashboard',
@@ -14,18 +14,27 @@ export class DashboardComponent implements OnInit {
   projects: any[] = [];
   isLoading = true;
   isModalOpen = false;
+   wizardStep = 1;
   createProjectForm: FormGroup;
+  templates: any[] = [];
 
-  constructor(private projectService: ProjectService, private fb: FormBuilder) {
+  constructor(private projectService: ProjectService, private fb: FormBuilder, private templateService: TemplateService,) {
     this.createProjectForm = this.fb.group({
       name: ['', [Validators.required, Validators.minLength(3)]],
-      description: ['']
+      description: [''],
+      templateId: [null, Validators.required]
     });
   }
 
   ngOnInit(): void {
     this.loadProjects();
+    this.templateService.getTemplates().subscribe(data => {
+            this.templates = data;
+    });
   }
+
+  nextStep(): void { this.wizardStep = 2; }
+  prevStep(): void { this.wizardStep = 1; }
 
   loadProjects(): void {
     this.isLoading = true;
@@ -34,10 +43,15 @@ export class DashboardComponent implements OnInit {
       this.isLoading = false;
     });
   }
+
+  selectTemplate(id: number): void {
+        this.createProjectForm.get('templateId')?.setValue(id);
+  }
   
   openModal(): void {
-    this.isModalOpen = true;
-  }
+        this.wizardStep = 1; // Reset to first step every time
+        this.isModalOpen = true;
+    }
 
   closeModal(): void {
     this.isModalOpen = false;

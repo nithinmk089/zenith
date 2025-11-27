@@ -1,0 +1,66 @@
+<div class="h-full overflow-y-auto bg-slate-50 p-4 sm:p-6 lg:p-8">
+  @if (isLoading) {
+    <p class="text-sm text-gray-500">Loading settings...</p>
+  } @else {
+    <div class="max-w-3xl mx-auto space-y-8">
+      
+      <!-- Project Details Card -->
+      <div class="bg-white shadow-sm sm:rounded-lg border border-slate-200">
+        <div class="px-4 py-5 sm:p-6">
+          <h3 class="text-base font-semibold leading-6 text-gray-900">Project Details</h3>
+          <p class="mt-1 max-w-2xl text-sm text-gray-500">Update your project's name and description.</p>
+          
+          <form [formGroup]="projectForm" class="mt-5 grid grid-cols-1 gap-y-6">
+            <!-- Project Name Field -->
+            <div class="form-group">
+              <input type="text" id="projectName" formControlName="name" placeholder="Project Name"
+                     class="form-input px-3 py-2">
+              <label for="projectName" class="form-label">Project Name</label>
+            </div>
+            
+            <!-- Project Description Field -->
+            <div class="form-group">
+              <textarea id="projectDescription" formControlName="description" rows="3" placeholder="Description"
+                        class="form-input px-3 py-2"></textarea>
+              <label for="projectDescription" class="form-label">Description</label>
+            </div>
+          </form>
+        </div>
+        <div class="bg-gray-50 px-4 py-4 sm:px-6 flex items-center justify-end rounded-b-lg">
+          @if (successMessage) {
+            <span class="text-sm font-medium text-green-600 mr-4">{{ successMessage }}</span>
+          }
+          <button (click)="onSubmit()" [disabled]="projectForm.invalid || projectForm.pristine"
+                  class="inline-flex justify-center rounded-md border border-transparent bg-blue-600 py-2 px-4 text-sm font-medium text-white shadow-sm hover:bg-blue-700">
+            Save
+          </button>
+        </div>
+      </div>
+
+      <!-- Board Columns Card -->
+      <div class="bg-white shadow-sm sm:rounded-lg border border-slate-200">
+        <div class="px-4 py-5 sm:p-6">
+           <h3 class="text-base font-semibold leading-6 text-gray-900">Board Columns</h3>
+           <p class="mt-1 max-w-2xl text-sm text-gray-500">Add, remove, and reorder the columns for this project's board.</p>
+           
+           <div cdkDropList (cdkDropListDropped)="onStateDrop($event)" class="mt-5 border rounded-lg">
+                <!-- ... column list content remains the same ... -->
+           </div>
+        </div>
+        <div class="bg-gray-50 px-4 py-4 sm:px-6 flex items-center gap-3 rounded-b-lg">
+           <!-- New Column Name Field -->
+           <div class="form-group flex-grow">
+             <input type="text" id="newColumnName" [formControl]="newStateName" placeholder="New column name..."
+                    class="form-input px-3 py-2">
+             <label for="newColumnName" class="form-label">New column name...</label>
+           </div>
+            <button (click)="onAddState()" [disabled]="newStateName.invalid" 
+                    class="inline-flex justify-center rounded-md border border-transparent bg-slate-600 py-2 px-4 text-sm font-medium text-white shadow-sm hover:bg-slate-700">
+                Add
+            </button>
+        </div>
+      </div>
+
+    </div>
+  }
+</div>

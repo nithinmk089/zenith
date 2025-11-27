@@ -1,32 +1,87 @@
-<!-- In: src/app/features/project/board/board.component.html -->
-<div *ngIf="isLoading" class="text-center">Loading board...</div>
+@if (isLoading) {
+<div class="flex h-full items-center justify-center text-sm text-slate-500">Loading board...</div>
+}
 
-<!-- The cdkDropListGroup directive connects all the columns -->
-<div *ngIf="!isLoading && board" cdkDropListGroup class="flex gap-4 h-full overflow-x-auto">
+@if (!isLoading && board) {
+<div cdkDropListGroup class="flex h-full p-4 gap-4 overflow-x-auto items-start">
+  <!-- Columns Loop -->
+  @for (state of board.states; track state.publicId) {
+  <div class="w-72 flex-shrink-0 flex flex-col max-h-full bg-slate-100 rounded-lg">
+    <!-- Column Header -->
+    <div class="p-2 flex items-center justify-between border-b border-slate-200">
+      <h3 class="text-sm font-semibold text-slate-600">{{ state.name }}</h3>
+      <span class="text-xs font-medium text-slate-500 bg-slate-200 rounded-full px-2 py-0.5">{{ state.workItems.length
+        }}</span>
+    </div>
+    <!-- Drop Zone (Scrollable Card List) -->
+    <div cdkDropList [id]="state.publicId" [cdkDropListData]="state.workItems" (cdkDropListDropped)="onDrop($event)"
+      class="space-y-2 flex-grow overflow-y-auto min-h-[2rem] p-2">
 
-  <!-- Columns -->
-  <div *ngFor="let state of board.states" class="bg-gray-100 rounded-lg w-72 flex-shrink-0">
-    <div class="p-3 font-semibold text-gray-700 border-b">
-      {{ state.name }}
+      <!-- Cards -->
+      @for (item of state.workItems; track item.publicId) {
+      <div cdkDrag [cdkDragData]="item" (click)="openWorkItemDetail(item)"
+        class="bg-white p-3 rounded-md shadow-sm border border-slate-200 cursor-pointer hover:border-blue-500 select-none group">
+
+        <p class="text-sm text-slate-800 leading-tight">{{ item.title }}</p>
+
+        <div class="flex justify-end items-center mt-2">
+          <app-avatar [name]="item.assigneeName"></app-avatar>
+        </div>
+      </div>
+      } @empty {
+      <!-- Empty State for Cards -->
+      <div class="text-center py-6 px-4 border-2 border-dashed border-slate-200 rounded-lg mt-1">
+        <p class="text-xs text-slate-400">No items</p>
+      </div>
+      }
     </div>
 
-    <!-- This is the drop zone for the cards -->
-    <div cdkDropList
-         [cdkDropListData]="state.workItems"
-         [id]="state.publicId"
-         (cdkDropListDropped)="onDrop($event)"
-         class="p-2 space-y-2 min-h-[100px]">
-      
-      <!-- Cards (Draggable Items) -->
-      <!-- cdkDrag adds the drag functionality -->
-      <div *ngFor="let item of state.workItems" cdkDrag [cdkDragData]="item" class="bg-white p-3 rounded shadow-sm hover:ring-2 hover:ring-blue-500 cursor-move">
-        {{ item.title }}
-      </div>
-
-      <!-- Placeholder for no items -->
-      <div *ngIf="state.workItems.length === 0" class="text-center text-gray-400 p-4">
-        Drop items here.
-      </div>
+    <!-- Column Footer (Add Card) -->
+    <div class="p-2 border-t border-slate-200">
+      @if (showNewCardFormForState === state.publicId) {
+      <form class="bg-white p-2 rounded-md shadow-sm border border-slate-200">
+        <!-- Textarea: No border by default, but a ring on focus. Smooth transitions. -->
+        <textarea [formControl]="newCardForm" cdkTextareaAutosize cdkAutosizeMinRows="3"
+          class="w-full text-sm border-0 focus:ring-2 focus:ring-blue-400 focus:outline-none resize-none p-2 placeholder:text-slate-400 rounded-md bg-slate-50"
+          placeholder="Enter a title for this card..." autofocus></textarea>
+        <!-- Button Container -->
+        <div class="flex items-center justify-end gap-2 mt-2">
+          <!-- Cancel Button: Simple icon with hover effect -->
+          <button type="button" (click)="closeNewCardForm()" class="text-slate-400 hover:text-slate-600 p-1 rounded-md">
+            <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+              <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M6 18L18 6M6 6l12 12"></path>
+            </svg>
+          </button>
+          <!-- Add Button: Styled to be the primary action -->
+          <!-- 2. CHANGED to type="button" and added (click) handler -->
+          <button type="button" (click)="onAddCardSubmit()" [disabled]="newCardForm.invalid"
+            class="bg-blue-600 text-white text-xs font-semibold px-4 py-2 rounded-md hover:bg-blue-700 disabled:opacity-50 disabled:cursor-not-allowed transition-colors">
+            Add
+          </button>
+        </div>
+      </form>
+      } @else {
+      <button (click)="openNewCardForm(state.publicId)"
+        class="flex items-center w-full p-1.5 rounded text-slate-500 hover:bg-slate-200 hover:text-slate-700 transition-colors group">
+        <svg class="w-4 h-4 mr-1.5 text-slate-400 group-hover:text-slate-600" fill="none" stroke="currentColor"
+          viewBox="0 0 24 24">
+          <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 4v16m8-8H4"></path>
+        </svg>
+        <span class="text-sm font-medium">Add Card</span>
+      </button>
+      }
     </div>
   </div>
+  }
 </div>
+}
+
+<!-- Details Modal (Keep existing logic) -->
+<!-- At the bottom of board.component.html -->
+<app-modal [isOpen]="isDetailModalOpen" (modalClose)="closeWorkItemDetail()" title="Work Item Details" size="4xl"
+  [canExpand]="true">
+  @if (selectedWorkItem) {
+  <app-work-item-detail [workItemId]="selectedWorkItem.publicId"
+    [projectPublicId]="projectPublicId!"></app-work-item-detail>
+  }
+</app-modal>

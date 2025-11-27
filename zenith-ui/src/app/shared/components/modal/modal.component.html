@@ -1,17 +1,49 @@
-<div *ngIf="isOpen" class="fixed inset-0 z-50 flex items-center justify-center bg-[#00000080]">
-  <div class="bg-white rounded-lg shadow-xl w-full max-w-lg m-4">
-    <!-- Header -->
-    <div class="flex justify-between items-center p-4 border-b">
-      <h3 class="text-xl font-semibold text-gray-800">{{ title }}</h3>
-      <button (click)="close()" class="text-gray-400 hover:text-gray-600">
-        <svg class="h-6 w-6" xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke="currentColor">
-          <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M6 18L18 6M6 6l12 12" />
-        </svg>
-      </button>
+<!-- Main backdrop container -->
+<div *ngIf="isOpen" 
+     class="fixed inset-0 z-50 flex items-center justify-center bg-black/60"
+     [ngClass]="{'p-4 sm:p-6 lg:p-8': !isFullScreen}">
+
+  <!-- 
+    The modal panel. 
+    We use ngClass to dynamically apply size and full-screen styles.
+  -->
+  <div class="bg-white rounded-lg shadow-xl flex flex-col w-full transition-all duration-300"
+       [ngClass]="{
+         'max-w-md': size === 'md' && !isFullScreen,
+         'max-w-lg': size === 'lg' && !isFullScreen,
+         'max-w-xl': size === 'xl' && !isFullScreen,
+         'max-w-2xl': size === '2xl' && !isFullScreen,
+         'max-w-3xl': size === '3xl' && !isFullScreen,
+         'max-w-4xl': size === '4xl' && !isFullScreen,
+         'max-w-5xl': size === '5xl' && !isFullScreen,
+         'max-h-[90vh]': !isFullScreen,
+         'w-full h-full !rounded-none': isFullScreen
+       }">
+    
+    <!-- Modal Header -->
+    <div class="flex-shrink-0 flex justify-between items-center p-4 border-b border-slate-200">
+      <h3 class="text-base font-semibold text-slate-800">{{ title }}</h3>
+      <div class="flex items-center space-x-2">
+        <!-- Expand Button (only shown if canExpand is true) -->
+        <button *ngIf="canExpand" (click)="toggleFullScreen()" class="text-slate-400 hover:text-slate-600 p-1 rounded-md">
+          <ng-container *ngIf="!isFullScreen; else shrinkIcon">
+             <svg class="w-5 h-5" fill="none" viewBox="0 0 24 24" stroke="currentColor"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 8V4m0 0h4M4 4l5 5m11-1V4m0 0h-4m4 0l-5 5M4 16v4m0 0h4m-4 0l5-5m11 1v4m0 0h-4m4 0l-5-5" /></svg>
+          </ng-container>
+          <ng-template #shrinkIcon>
+             <svg class="w-5 h-5" fill="none" viewBox="0 0 24 24" stroke="currentColor"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15 19l-4-4m0 0l-4 4m4-4V3m0 18v-4m-4-4H3m18 0h-4" /></svg>
+          </ng-template>
+        </button>
+        <!-- Close Button -->
+        <button (click)="close()" class="text-slate-400 hover:text-slate-600 p-1 rounded-md">
+          <svg class="w-5 h-5" fill="none" viewBox="0 0 24 24" stroke="currentColor"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M6 18L18 6M6 6l12 12" /></svg>
+        </button>
+      </div>
     </div>
-    <!-- Body -->
-    <div class="p-6">
+
+    <!-- Modal Body (now scrollable) -->
+    <div class="p-6 flex-grow overflow-y-auto">
       <ng-content></ng-content>
     </div>
+
   </div>
 </div>

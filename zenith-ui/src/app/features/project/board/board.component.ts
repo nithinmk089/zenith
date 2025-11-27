@@ -3,6 +3,7 @@ import { ActivatedRoute } from '@angular/router';
 import { BoardService } from '../board.service';
 import { CdkDragDrop, moveItemInArray, transferArrayItem } from '@angular/cdk/drag-drop';
 import { WorkItemService } from '../work-item.service';
+import { FormControl, Validators } from '@angular/forms';
 
 @Component({
   selector: 'app-board',
@@ -14,6 +15,12 @@ import { WorkItemService } from '../work-item.service';
 export class BoardComponent implements OnInit {
   board: any;
   isLoading = true;
+  projectPublicId: string | null = null;
+
+  newCardForm = new FormControl('', [Validators.required]);
+  showNewCardFormForState: string | null = null;
+  isDetailModalOpen = false;
+  selectedWorkItem: any = null;
 
   constructor(
     private route: ActivatedRoute,
@@ -22,10 +29,10 @@ export class BoardComponent implements OnInit {
   ) { }
 
   ngOnInit(): void {
-    const projectPublicId = this.route.parent?.snapshot.paramMap.get('id');
+    this.projectPublicId = this.route.parent?.snapshot.paramMap.get('id') || null;
     
-    if (projectPublicId) {
-      this.boardService.getBoard(projectPublicId).subscribe(data => {
+    if (this.projectPublicId) {
+      this.boardService.getBoard(this.projectPublicId).subscribe(data => {
         this.board = data;
         this.isLoading = false;
       });
@@ -46,8 +53,6 @@ export class BoardComponent implements OnInit {
       const workItem = event.container.data[event.currentIndex];
       const newStateId = event.container.id;
 
-      console.log(`Item ${workItem.publicId} moved to state ${newStateId}`);
-
       this.workItemService.updateState(workItem.publicId, newStateId).subscribe({
         next: () => console.log('Work item state updated successfully.'),
         error: (err) => {
@@ -61,5 +66,36 @@ export class BoardComponent implements OnInit {
         }
       });
     }
+  }
+
+  onAddCardSubmit(): void {
+    if (this.newCardForm.invalid || !this.projectPublicId) {
+      return;
+    }
+    const title = this.newCardForm.value!;
+    this.workItemService.create(this.projectPublicId, title).subscribe(newWorkItem => {
+      const targetState = this.board.states.find((s: any) => s.publicId === newWorkItem.statePublicId);
+      if (targetState) {
+        targetState.workItems.push(newWorkItem);
+      }
+      this.closeNewCardForm();
+    });
+  }
+  openNewCardForm(stateId: string): void {
+    this.showNewCardFormForState = stateId;
+  }
+
+  closeNewCardForm(): void {
+    this.showNewCardFormForState = null;
+    this.newCardForm.reset();
+  }
+  openWorkItemDetail(item: any): void {
+    this.selectedWorkItem = item;
+    this.isDetailModalOpen = true;
+  }
+
+  closeWorkItemDetail(): void {
+    this.isDetailModalOpen = false;
+    this.selectedWorkItem = null;
   }
 }

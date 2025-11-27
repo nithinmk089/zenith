@@ -1,6 +1,7 @@
 import { HttpClient } from '@angular/common/http';
 import { Injectable } from '@angular/core';
 import { Observable } from 'rxjs';
+import { ProjectMember } from '../models/work-item.model';
 
 @Injectable({
   providedIn: 'root'
@@ -20,5 +21,13 @@ export class ProjectService {
 
   getProjectById(id: string): Observable<any> {
     return this.http.get<any>(`${this.apiUrl}/${id}`);
+  }
+  
+  updateProject(id: string, data: { name: string, description: string | null }): Observable<void> {
+    return this.http.put<void>(`${this.apiUrl}/${id}`, data);
+  }
+
+  getProjectMembers(id: string): Observable<ProjectMember[]> {
+    return this.http.get<ProjectMember[]>(`${this.apiUrl}/${id}/members`);
   }
 }

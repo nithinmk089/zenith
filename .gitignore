@@ -1,0 +1,15 @@
+﻿################################################################################
+# This .gitignore file was automatically created by Microsoft(R) Visual Studio.
+################################################################################
+
+/Zenith API/.vs
+/Zenith API/Zenith.Api/bin
+/Zenith API/Zenith.Api/obj
+/Zenith API/Zenith.Api/Properties/PublishProfiles
+/Zenith API/Zenith.Api/Zenith.Api.csproj.user
+/Zenith API/Zenith.Data/bin
+/Zenith API/Zenith.Data/obj
+/Zenith API/Zenith.Models/bin
+/Zenith API/Zenith.Models/obj
+/Zenith API/Zenith.Services/bin
+/Zenith API/Zenith.Services/obj

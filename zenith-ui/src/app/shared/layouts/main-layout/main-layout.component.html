@@ -1,13 +1,30 @@
-<nav class="bg-gray-800 text-white shadow-md">
-  <div class="container mx-auto px-6 py-3 flex justify-between items-center">
-    <a class="text-xl font-semibold" routerLink="/dashboard">Zenith PM</a>
-    <div>
-      <a *ngIf="!(isAuthenticated$ | async)" class="px-3 py-2 rounded-md text-sm font-medium hover:bg-gray-700" routerLink="/auth/login">Login</a>
-      <button *ngIf="isAuthenticated$ | async" (click)="logout()" class="px-3 py-2 rounded-md text-sm font-medium hover:bg-gray-700">Logout</button>
+<div class="grid grid-rows-[auto_1fr] h-screen overflow-hidden bg-slate-50 font-sans text-slate-900">
+  <header class="bg-white border-b border-slate-200 z-50">
+    <div class="px-4">
+      <div class="flex items-center justify-between h-14">
+        <!-- Left Side: Logo & Global Nav -->
+        <div class="flex items-center space-x-6">
+          <div class="flex-shrink-0 flex items-center gap-2 cursor-pointer" routerLink="/dashboard">
+            <div class="w-8 h-8 bg-blue-600 rounded-lg flex items-center justify-center text-white font-bold shadow-sm">Z</div>
+            <span class="font-bold text-lg tracking-tight text-slate-800">Zenith</span>
+          </div>
+          <nav class="hidden md:flex space-x-1">
+            <a routerLink="/dashboard" routerLinkActive="bg-slate-100 text-blue-700" class="px-3 py-1.5 text-sm font-medium text-slate-600 rounded-md hover:bg-slate-50">Dashboard</a>
+          </nav>
+        </div>
+        <!-- Right Side: Search & User Profile -->
+        <div class="flex items-center space-x-3">
+           <ng-container *ngIf="isAuthenticated$ | async; else guestTemplate">
+            <div class="h-8 w-8 rounded-full bg-blue-100 text-blue-600 flex items-center justify-center text-xs font-bold ring-2 ring-white cursor-pointer" (click)="logout()" title="Click to Logout">ME</div>
+          </ng-container>
+          <ng-template #guestTemplate>
+             <a routerLink="/auth/login" class="text-sm font-medium text-slate-600 hover:text-blue-600 px-3 py-1.5">Login</a>
+          </ng-template>
+        </div>
+      </div>
     </div>
-  </div>
-</nav>
-
-<main class="container mx-auto p-6">
-  <router-outlet></router-outlet>
-</main>
+  </header>
+  <main class="overflow-hidden">
+    <router-outlet></router-outlet>
+  </main>
+</div>
